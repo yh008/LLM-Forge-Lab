@@ -1,0 +1,14 @@
+[
+  {
+    "input": "用一句话解释 RAG。",
+    "expected_keywords": ["检索", "生成", "知识"]
+  },
+  {
+    "input": "FastAPI 适合做什么？",
+    "expected_keywords": ["API", "Python", "后端"]
+  },
+  {
+    "input": "Milvus 在 LLM 应用中通常负责什么？",
+    "expected_keywords": ["向量", "检索", "相似"]
+  }
+]

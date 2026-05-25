@@ -1,0 +1,12 @@
+FastAPI is a Python web framework for building APIs with type hints, automatic OpenAPI docs, and strong editor support.
+
+PostgreSQL is a relational database often used in production backends. It supports transactions, indexes, JSON data, and extensions.
+
+Milvus is a vector database designed for similarity search over embeddings. It is commonly used in RAG systems.
+
+LangChain provides components for prompts, chains, tools, retrievers, and model integrations.
+
+LangGraph helps build stateful agent workflows as graphs with explicit nodes and edges.
+
+MCP, the Model Context Protocol, standardizes how applications expose tools and context to language models.
+
