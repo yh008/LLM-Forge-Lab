@@ -14,6 +14,7 @@ class LLMChatRequest(BaseModel):
     system: str = "You are a helpful assistant."
     temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     stream: bool = False
+    user_id: int | None = None
 
 
 class LLMChatResponse(BaseModel):
@@ -85,3 +86,19 @@ class EvalRunRequest(BaseModel):
     provider: ProviderName = "mock"
     sample_limit: int = Field(default=3, ge=1, le=10)
 
+
+class EvalCompareRequest(BaseModel):
+    providers: list[ProviderName] = Field(default_factory=lambda: ["mock"])
+    sample_limit: int = Field(default=3, ge=1, le=10)
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=64)
+    password: str = Field(min_length=6, max_length=128)
+
+
+class ChatHistoryCreate(BaseModel):
+    user_id: int
+    provider: str = "mock"
+    role: Literal["user", "assistant", "system"]
+    content: str

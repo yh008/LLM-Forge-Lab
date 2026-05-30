@@ -3,7 +3,7 @@ name = "llm-app-dev-demos"
 version = "0.1.0"
 description = "Local runnable demos for LLM application development skills."
 readme = "README.md"
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.12,<3.14"
 dependencies = [
     "anthropic>=0.45.0",
     "dashscope>=1.20.0",
@@ -21,6 +21,7 @@ dependencies = [
     "psycopg[binary]>=3.2.0",
     "pydantic>=2.9.0",
     "pymilvus>=2.5.0",
+    "python-multipart>=0.0.12",
     "python-dotenv>=1.0.0",
     "sqlalchemy>=2.0.0",
     "uvicorn[standard]>=0.30.0",
@@ -41,4 +42,3 @@ asyncio_mode = "auto"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-

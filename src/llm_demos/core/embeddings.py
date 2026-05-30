@@ -4,6 +4,8 @@ import hashlib
 import math
 import re
 
+from llm_demos.config import settings
+
 
 class HashEmbeddings:
     """Small deterministic embedding function for local demos and tests."""
@@ -25,3 +27,30 @@ class HashEmbeddings:
         norm = math.sqrt(sum(value * value for value in vector)) or 1.0
         return [round(value / norm, 6) for value in vector]
 
+
+class EmbeddingService:
+    """Configurable embedding facade with a local deterministic fallback."""
+
+    def __init__(self) -> None:
+        self.fallback = HashEmbeddings(dim=settings.embedding_dim)
+        self.dim = settings.embedding_dim
+        self.provider = settings.embedding_provider.lower()
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [self.embed_query(text) for text in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        if self.provider == "openai" and settings.openai_api_key:
+            try:
+                from openai import OpenAI
+
+                client = OpenAI(api_key=settings.openai_api_key)
+                result = client.embeddings.create(
+                    model=settings.embedding_model,
+                    input=text,
+                    dimensions=self.dim,
+                )
+                return list(result.data[0].embedding)
+            except Exception:
+                return self.fallback.embed_query(text)
+        return self.fallback.embed_query(text)

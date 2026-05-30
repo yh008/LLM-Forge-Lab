@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from llm_demos.providers.registry import chat
-from llm_demos.schemas import EvalRunRequest, LLMChatRequest
+from llm_demos.schemas import EvalCompareRequest, EvalRunRequest, LLMChatRequest
 
 
 EVAL_FILE = Path(__file__).resolve().parents[3] / "examples" / "eval_cases.json"
@@ -29,5 +29,18 @@ async def run_eval(request: EvalRunRequest) -> dict[str, object]:
             }
         )
     avg = round(sum(row["score"] for row in rows) / len(rows), 2) if rows else 0
-    return {"average_score": avg, "rows": rows}
+    avg_latency = round(sum(row["latency_ms"] for row in rows) / len(rows), 2) if rows else 0
+    return {"provider": request.provider, "average_score": avg, "average_latency_ms": avg_latency, "rows": rows}
 
+
+async def compare_models(request: EvalCompareRequest) -> dict[str, object]:
+    results = []
+    for provider in request.providers:
+        result = await run_eval(EvalRunRequest(provider=provider, sample_limit=request.sample_limit))
+        results.append(result)
+    leaderboard = sorted(
+        results,
+        key=lambda row: (row["average_score"], -row["average_latency_ms"]),  # type: ignore[index]
+        reverse=True,
+    )
+    return {"leaderboard": leaderboard, "providers": request.providers}

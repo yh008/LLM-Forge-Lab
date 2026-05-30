@@ -42,7 +42,7 @@ docker compose up
 
 ## 本地开发
 
-容器内使用 Python 3.12。若你想在本机开发，建议单独创建 Python 3.12 虚拟环境：
+容器内默认使用 Python 3.12；本机开发支持 Python 3.12 或 3.13。若你想在本机开发，建议单独创建虚拟环境：
 
 ```powershell
 python -m venv .venv
@@ -96,6 +96,12 @@ MINIMAX_API_KEY=...
 - Docker：App + PostgreSQL，外接已有 Milvus。
 - 评估优化：小型 eval 数据集和关键词命中评分。
 - 安全合规：prompt injection 和密钥脱敏示例。
+
+## 学习资料
+
+- [两天学习计划](docs/2-day-learning-plan.md)
+- [学习文档](docs/learning-guide.md)
+- [学习笔记](docs/learning-notes.md)
 
 ## 常用接口
 

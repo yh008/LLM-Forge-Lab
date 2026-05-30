@@ -3,7 +3,8 @@ from __future__ import annotations
 import time
 
 from llm_demos.config import settings
-from llm_demos.providers.base import response
+from llm_demos.core.database import add_chat_message, record_usage
+from llm_demos.providers.base import ChatProvider, response
 from llm_demos.providers.mock import MockProvider
 from llm_demos.providers.real import (
     ClaudeProvider,
@@ -26,7 +27,7 @@ KEYS = {
 }
 
 
-def _provider_map() -> dict[str, object]:
+def _provider_map() -> dict[str, ChatProvider]:
     return {
         "mock": MockProvider(),
         "openai": OpenAIProvider(),
@@ -40,7 +41,9 @@ def _provider_map() -> dict[str, object]:
 
 async def chat(request: LLMChatRequest) -> LLMChatResponse:
     if request.provider == "mock" or settings.is_mock:
-        return await MockProvider().chat(request)
+        result = await MockProvider().chat(request)
+        _record_observability(request, result)
+        return result
 
     key_name = KEYS.get(request.provider)
     if key_name and not getattr(settings, key_name):
@@ -50,12 +53,15 @@ async def chat(request: LLMChatRequest) -> LLMChatResponse:
         result = await MockProvider().chat(fallback)
         result.provider = request.provider
         result.error = f"{key_name.upper()} is not configured; returned mock response."
+        _record_observability(request, result)
         return result
 
     provider = _provider_map()[request.provider]
     started = time.perf_counter()
     try:
-        return await provider.chat(request)  # type: ignore[attr-defined]
+        result = await provider.chat(request)
+        _record_observability(request, result)
+        return result
     except Exception as exc:
         return response(
             request.provider,
@@ -65,3 +71,17 @@ async def chat(request: LLMChatRequest) -> LLMChatResponse:
             False,
             error=f"{type(exc).__name__}: {exc}",
         )
+
+
+def _record_observability(request: LLMChatRequest, result: LLMChatResponse) -> None:
+    usage = result.usage or {}
+    input_tokens = int(usage.get("prompt_tokens") or usage.get("input_tokens") or len(request.message))
+    output_tokens = int(usage.get("completion_tokens") or usage.get("output_tokens") or len(result.text))
+    cost_usd = (
+        input_tokens * settings.cost_input_per_1m / 1_000_000
+        + output_tokens * settings.cost_output_per_1m / 1_000_000
+    )
+    record_usage(result.provider, result.model, input_tokens, output_tokens, cost_usd, result.latency_ms)
+    if request.user_id is not None:
+        add_chat_message(request.user_id, request.provider, "user", request.message)
+        add_chat_message(request.user_id, result.provider, "assistant", result.text)
